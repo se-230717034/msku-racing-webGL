@@ -78,7 +78,7 @@ export default function SponsorsPage() {
                 </div>
                 <div className={`grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 ${isSupporterTier ? "lg:grid-cols-4" : ""}`}>
                   {Array.from({ length: tier.slots }, (_, index) => index + 1).map((slot) => {
-                    const isCodexoSoft = isSupporterTier && slot === 1;
+                    const isCodexoSoft = tier.trMarker === "GÜMÜŞ" && slot === 1;
 
                     if (isCodexoSoft) {
                       return (

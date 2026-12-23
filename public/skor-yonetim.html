@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MSKÜ Racing skor kayıtları</title>
+<style>
+body { margin: 0; padding: 32px 20px; background: #f7f6f2; color: #080d1a; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 760px; margin: auto; }
+h1 { margin: 0 0 4px; font-size: 28px; }
+p { margin: 0 0 20px; color: #4a5063; }
+a { color: #252b87; }
+form { display: grid; gap: 8px; max-width: 320px; }
+input { padding: 10px 12px; border: 1px solid #8a8fa3; border-radius: 4px; font: inherit; }
+.tablo { margin-bottom: 20px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 10px 12px; border-bottom: 1px solid #dfe0e6; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th { color: #4a5063; font-size: 14px; }
+td:last-child { text-align: right; }
+button { padding: 8px 16px; border: 1px solid #be002d; border-radius: 4px; background: #fff; color: #be002d; font: inherit; cursor: pointer; }
+button:hover, button.emin { background: #be002d; color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #252b87; outline-offset: 2px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Skor kayıtları</h1>
+  <p id="mesaj" role="status">İsimleri görmek için yönetim şifresini gir.</p>
+  <form id="giris">
+    <label for="sifre">Yönetim şifresi</label>
+    <input id="sifre" type="password" autocomplete="current-password" required>
+    <button>Giriş yap</button>
+  </form>
+  <div id="kayitlar" hidden>
+    <div class="tablo">
+      <table>
+        <thead><tr><th>İsim</th><th>En iyi süre</th><th>Tur</th><th>Son oyun</th><th></th></tr></thead>
+        <tbody id="satirlar"></tbody>
+      </table>
+    </div>
+    <button id="cikis" type="button">Çıkış yap</button>
+  </div>
+</main>
+<script>
+const KEY = "msku.yonetim"; // yalnızca bu sekme açıkken durur
+const $ = (id) => document.getElementById(id);
+let password = "";
+
+function formatTime(ms) {
+  const pad = (value, length) => String(value).padStart(length, "0");
+  return `${pad(Math.floor(ms / 60000), 2)}:${pad(Math.floor(ms / 1000) % 60, 2)}.${pad(ms % 1000, 3)}`;
+}
+
+async function call(method = "GET", query = "") {
+  const response = await fetch(`/api/yonetim${query}`, { method, headers: { "x-sifre": encodeURIComponent(password) }, cache: "no-store" });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.hata);
+  return body;
+}
+
+function row(player) {
+  const tr = document.createElement("tr");
+  for (const text of [player.ad, formatTime(player.ms), player.tur, player.son]) tr.insertCell().textContent = text;
+  const button = document.createElement("button");
+  button.textContent = "Sil";
+  button.setAttribute("aria-label", `${player.ad} kaydını sil`);
+  button.addEventListener("click", async () => {
+    if (!button.classList.contains("emin")) {
+      button.classList.add("emin");
+      button.textContent = "Emin misin? Sil";
+      return;
+    }
+    button.disabled = true;
+    try {
+      await call("DELETE", `?ad=${encodeURIComponent(player.ad)}`);
+      await load(`${player.ad} silindi. `);
+    } catch (error) {
+      $("mesaj").textContent = error.message;
+      button.disabled = false;
+    }
+  });
+  tr.insertCell().append(button);
+  return tr;
+}
+
+async function load(note = "") {
+  const { oyuncular } = await call();
+  sessionStorage.setItem(KEY, password);
+  oyuncular.sort((a, b) => a.ms - b.ms);
+  $("satirlar").replaceChildren(...oyuncular.map(row));
+  $("giris").hidden = true;
+  $("kayitlar").hidden = false;
+  $("mesaj").textContent = note + (oyuncular.length ? `${oyuncular.length} oyuncu kayıtlı.` : "Kayıtlı oyuncu yok.");
+}
+
+const signIn = (value) => {
+  password = value;
+  load().catch((error) => { $("mesaj").textContent = error.message; });
+};
+
+$("giris").addEventListener("submit", (event) => { event.preventDefault(); signIn($("sifre").value); });
+$("cikis").addEventListener("click", () => { sessionStorage.removeItem(KEY); location.reload(); });
+if (sessionStorage.getItem(KEY)) signIn(sessionStorage.getItem(KEY));
+</script>
+</body>
+</html>

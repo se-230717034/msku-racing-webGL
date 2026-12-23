@@ -1,0 +1,40 @@
+.board { display: flex; flex-direction: column; padding: 1.15rem 1.5rem .7rem; }
+
+.clickable { cursor: pointer; }
+.toggle { display: flex; align-items: center; gap: .4rem; color: #f5f4ef; font-size: 12px; font-weight: 600; }
+.toggle svg { transition: transform .2s; }
+.toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.toggle:focus-visible { outline: 2px solid #e0244f; outline-offset: 4px; }
+
+.list { display: grid; flex: 1; grid-auto-rows: minmax(26px, 1fr); margin: 0; padding: 0; list-style: none; }
+.list li {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  border-top: 1px solid rgba(245, 244, 239, .08);
+  color: #f5f4ef;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.list li:first-child { border-top: 0; font-size: 20px; }
+.list b { color: #e0244f; font-family: var(--font-space); font-size: 13px; }
+.list span { font-weight: 600; }
+.list time { font-family: var(--font-space); font-weight: 600; font-variant-numeric: tabular-nums; }
+.list .vacant { color: rgba(245, 244, 239, .3); font-size: 15px; }
+.list .vacant b { color: rgba(245, 244, 239, .3); }
+
+/* Küçültülmüş geri sayım kartı */
+.countdown { padding: 1.15rem 1.5rem; }
+.countdown :global(.race-clock-unit) { padding: .8rem .3rem .7rem; }
+.countdown :global(.race-clock-unit > strong),
+.countdown :global(.race-clock-unit-days > strong) { font-size: clamp(1.7rem, 2.5vw, 2.5rem); }
+.countdown :global(.race-clock-unit > span:last-child) { margin-top: .45rem; }
+.countdown :global(.race-clock-index) { display: none; }
+
+@media (max-width: 767px) {
+  .list { grid-auto-rows: 34px; }
+  .board, .countdown { padding: 1rem 1.1rem; }
+  .countdown :global(.race-clock) { grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)); }
+  .countdown :global(.race-clock-unit) { border-right: 1px solid rgba(245, 244, 239, .1); border-bottom: 0; }
+  .countdown :global(.race-clock-unit:last-child) { border-right: 0; }
+}

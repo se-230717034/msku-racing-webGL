@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, Instagram, Linkedin, Mail } from "lucide-react";
-import { Logo } from "./logo";
+import { PitStopLogo } from "./pit-stop";
 import { useLanguage } from "./language-provider";
 
 export function Footer() {
@@ -26,7 +26,7 @@ export function Footer() {
       <div className="container-shell py-14">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_.7fr_.7fr]">
           <div>
-            <Logo />
+            <PitStopLogo />
             <p className="mt-5 max-w-md text-sm leading-7 text-white/45">
               {translate(
                 "Muğla Sıtkı Koçman Üniversitesi öğrencileri tarafından kurulan, araç tasarımını ve üretimini üstlenen Formula Student takımı.",

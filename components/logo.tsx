@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import type { MouseEventHandler } from "react";
 import { useLanguage } from "./language-provider";
 
-export function Logo() {
+export function Logo({ onClick }: { onClick?: MouseEventHandler<HTMLAnchorElement> } = {}) {
   const { translate } = useLanguage();
 
   return (
-    <Link href="/" className="group flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label={translate("MSKU RACING ana sayfa", "MSKU RACING home")}>
+    <Link href="/" onClick={onClick} className="group flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label={translate("MSKU RACING ana sayfa", "MSKU RACING home")}>
       <span className="relative h-7 w-[81px] shrink-0 sm:h-9 sm:w-[104px]">
         <Image
           src="/images/msku-racing-logo-v2.png"

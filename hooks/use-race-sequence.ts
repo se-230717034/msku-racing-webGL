@@ -50,6 +50,7 @@ export function useRaceSequence(onMatch: () => void, { disabled = false }: UseRa
         event.ctrlKey ||
         event.altKey ||
         event.metaKey ||
+        document.querySelector("dialog[open]") ||
         isEditableTarget(event.target)
       ) {
         return;

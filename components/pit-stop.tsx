@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
@@ -10,7 +9,6 @@ import styles from "./pit-stop.module.css";
 
 type Phase = "briefing" | "entry" | "tires" | "check" | "exit" | "finish";
 const phases = ["entry", "tires", "check", "exit"] as const;
-const wheelOrder = [0, 1, 2, 3];
 const bestKey = "msku-pit-stop-48-best";
 const seconds = (ms: number) => (ms / 1000).toFixed(1);
 
@@ -183,20 +181,53 @@ function PitStop({ onClose }: { onClose: () => void }) {
   }
 
   const stage = phases.findIndex((item) => item === phase);
-  const activeWheel = wheelOrder[(wheel + run - 1) % 4] ?? 0;
+  const firstWheel = (run + 3) % 4;
+  const activeWheel = (firstWheel + wheel) % 4;
   const progress = phase === "entry" ? position : phase === "tires" ? torque : traffic / 64;
   const target = phase === "entry" ? [dock - 5, dock + 5] : phase === "tires" ? [66, 83] : [3950 / 64, 5450 / 64];
   const inTarget = phase === "entry" ? Math.abs(position - dock) <= 5 : phase === "tires" ? torque >= 66 && torque <= 83 : gap;
   const showMeter = phase === "entry" || (phase === "tires" && operation === 2) || phase === "exit";
+  const lifted = phase === "tires" || phase === "check";
 
   return <div className={styles.panel}>
     <header className={styles.header}>
       <div><p>MSKU RACING / #48</p><h2 id="pit-stop-title">PIT STOP 48</h2></div>
       <button type="button" className={styles.close} onClick={onClose} aria-label={t("Kapat", "Close")}>×</button>
     </header>
-    <div className={styles.garage} data-released={phase === "finish"}>
-      <Image className={styles.car} src="/images/msku-racing-game-car-v2.png" alt="" fill sizes="(max-width: 700px) 90vw, 640px" />
-      <span>48</span>
+    <div className={styles.garage} data-phase={phase} data-lifted={lifted}>
+      <div className={styles.pitStripe} aria-hidden="true" />
+      <div className={styles.jack} aria-hidden="true" />
+      <div className={styles.carriage} style={{ left: phase === "entry" ? `${18 + position * .84}%` : undefined }}>
+        <div className={styles.carShell} aria-hidden="true"><span>48</span></div>
+        {corners.map((corner, index) => {
+          const serviced = (index - firstWheel + 4) % 4 < wheel || ["check", "exit", "finish"].includes(phase);
+          const active = phase === "tires" && index === activeWheel;
+          const status = active ? (["loosen", "removed", "fitted"][operation]) : serviced ? "done" : "original";
+          return <button
+            key={index}
+            type="button"
+            tabIndex={active ? 0 : -1}
+            disabled={!active}
+            aria-disabled={!active || !toolReady}
+            aria-label={`${corner} · ${[t("Bijonu sök", "Remove nut"), t("Lastiği tak", "Fit tire"), t("Bijonu kilitle", "Lock nut")][operation]}`}
+            className={styles.wheel}
+            data-corner={index}
+            data-status={status}
+            onClick={serviceWheel}
+          >
+            <span className={styles.hub} />
+            <span className={styles.tire} />
+            {active && operation !== 1 && <span className={styles.gun} aria-hidden="true" />}
+          </button>;
+        })}
+      </div>
+      <div className={styles.garageLabel} aria-hidden="true">
+        <span>PIT BOX / 48</span>
+        {phase === "tires" && <strong>{corners[activeWheel]} · {t("Teker", "Wheel")} {wheel + 1}/4</strong>}
+      </div>
+      {phase === "exit" && <div className={styles.traffic} aria-hidden="true" data-gap={gap}>
+        <span style={{ left: `${traffic / 64}%` }} />
+      </div>}
     </div>
     <ol className={styles.steps} aria-label={t("Aşamalar", "Stages")}>
       {names.map((name, index) => <li key={name} aria-current={stage === index ? "step" : undefined}>{name}</li>)}

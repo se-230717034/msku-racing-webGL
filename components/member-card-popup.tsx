@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 
 const images = [
   "/images/team-card/team-card-1.jpg",
-  "/images/team-card/team-card-2.jpg",
+  "/images/team-card/team-card-2-2026-12-23.jpg",
 ];
 
 export function MemberCardPopup() {

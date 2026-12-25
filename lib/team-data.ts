@@ -25,7 +25,7 @@ export const teamGroups = [
     enName: "Mechanical Team",
     trDescription: "Şasi, süspansiyon, aktarma, üretim ve aracın mekanik bütünlüğü.",
     enDescription: "Chassis, suspension, drivetrain, manufacturing and vehicle mechanical integrity.",
-    members: ["Halil İbrahim Yılmaz", "Sertan Kurt", "Ata Üstün", "Tuğra Temur", "Zişan Günay", "Feyza Atay"],
+    members: ["Halil İbrahim Yılmaz", "Sertan Kurt", "Ata Üstün", "Tuğra Temur", "Zişan Günay", "Feyza Atay", "Elif Sude Özyurt"],
   },
   {
     trName: "Organizasyon Ekibi",
@@ -46,6 +46,7 @@ const linkedinProfiles: Record<string, string> = {
   "Alperen Kaşıkçı": "https://www.linkedin.com/in/alperen-ka%C5%9F%C4%B1k%C3%A7%C4%B1-05ab89401/",
   "Vatan Saatci": "https://www.linkedin.com/in/vatan-saatci-3a2571425/",
   "Feyza Atay": "https://www.linkedin.com/in/feyza-atay-527528393/",
+  "Elif Sude Özyurt": "https://www.linkedin.com/in/elifsudeozyurt/",
   "Aslı Ceren Yılmaz": "https://www.linkedin.com/in/asl%C4%B1cereny%C4%B1lmaz/",
   "Şenol Durmuş": "https://www.linkedin.com/in/%C5%9Fenol-durmu%C5%9F-b570613b7/",
   "Yaşar Kaki": "https://www.linkedin.com/in/yasarkaki/",

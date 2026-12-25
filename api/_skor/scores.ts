@@ -15,11 +15,6 @@ type LapEntry = { name: string; ms: number };
 const toKey = (name: string) => name.trim().toLocaleLowerCase("tr");
 const now = () => new Date().toLocaleString("sv-SE", { timeZone: "Europe/Istanbul" }).slice(0, 16);
 
-export function maskName(name: string) {
-  const letters = Array.from(name.trim());
-  return letters.length > 1 ? `${letters[0]}***${letters[letters.length - 1]}` : `${letters[0] ?? ""}***`;
-}
-
 export function parseEntry(body: { ad?: unknown; ms?: unknown } | null): LapEntry | null {
   const name = typeof body?.ad === "string" ? body.ad.replace(/[\p{Cc}\p{Cf}]/gu, "").trim() : "";
   const ms = body?.ms;
@@ -32,7 +27,7 @@ export async function board() {
   if (!flat.length) return [];
   const keys = flat.filter((_, index) => index % 2 === 0);
   const names = (await run(["HMGET", NAMES, ...keys]))[0] as (string | null)[];
-  return keys.map((key, index) => ({ ad: maskName(names[index] ?? key), ms: Number(flat[index * 2 + 1]) }));
+  return keys.map((key, index) => ({ ad: names[index] ?? key, ms: Number(flat[index * 2 + 1]) }));
 }
 
 export async function save({ name, ms }: LapEntry) {

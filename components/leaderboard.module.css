@@ -1,7 +1,22 @@
-.board { display: flex; flex-direction: column; padding: 1.15rem 1.5rem .7rem; }
+.board {
+  --score-text: #f5f4ef;
+  --score-muted: #9ca6b8;
+  --score-rank: #ff6685;
+  --score-divider: rgba(245, 244, 239, .12);
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem 1.5rem .7rem;
+}
+
+:global(html.light) .board {
+  --score-text: #080d1a;
+  --score-muted: #5c6576;
+  --score-rank: #a7002e;
+  --score-divider: rgba(37, 43, 135, .15);
+}
 
 .clickable { cursor: pointer; }
-.toggle { display: flex; align-items: center; gap: .4rem; color: #f5f4ef; font-size: 12px; font-weight: 600; }
+.toggle { display: flex; align-items: center; gap: .4rem; color: var(--score-text); font-size: 12px; font-weight: 600; }
 .toggle svg { transition: transform .2s; }
 .toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .toggle:focus-visible { outline: 2px solid #e0244f; outline-offset: 4px; }
@@ -11,17 +26,19 @@
   display: grid;
   grid-template-columns: 2.6rem minmax(0, 1fr) auto;
   align-items: center;
-  border-top: 1px solid rgba(245, 244, 239, .08);
-  color: #f5f4ef;
+  column-gap: .5rem;
+  padding-block: .35rem;
+  border-top: 1px solid var(--score-divider);
+  color: var(--score-text);
   font-size: 17px;
   line-height: 1.2;
 }
 .list li:first-child { border-top: 0; font-size: 20px; }
-.list b { color: #e0244f; font-family: var(--font-space); font-size: 13px; }
-.list span { font-weight: 600; }
+.list b { color: var(--score-rank); font-family: var(--font-space); font-size: 13px; }
+.list span { font-weight: 600; overflow-wrap: anywhere; }
 .list time { font-family: var(--font-space); font-weight: 600; font-variant-numeric: tabular-nums; }
-.list .vacant { color: rgba(245, 244, 239, .3); font-size: 15px; }
-.list .vacant b { color: rgba(245, 244, 239, .3); }
+.list .vacant { color: var(--score-muted); font-size: 15px; }
+.list .vacant b { color: inherit; }
 
 /* Küçültülmüş geri sayım kartı */
 .countdown { padding: 1.15rem 1.5rem; }
@@ -32,7 +49,8 @@
 .countdown :global(.race-clock-index) { display: none; }
 
 @media (max-width: 767px) {
-  .list { grid-auto-rows: 34px; }
+  .list { grid-auto-rows: minmax(34px, auto); }
+  .list li { grid-template-columns: 1.65rem minmax(0, 1fr) auto; }
   .board, .countdown { padding: 1rem 1.1rem; }
   .countdown :global(.race-clock) { grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)); }
   .countdown :global(.race-clock-unit) { border-right: 1px solid rgba(245, 244, 239, .1); border-bottom: 0; }
